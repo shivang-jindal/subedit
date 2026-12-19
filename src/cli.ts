@@ -96,7 +96,14 @@ function parseArgs(argv: string[]): Args {
     if (VALUE_OPTIONS.has(name)) {
       const value = inline ?? argv[i + 1];
       if (value === undefined) throw new UsageError(`option ${name} needs a value`);
-      if (inline === undefined) i += 1;
+      if (inline === undefined) {
+        // A following option is a forgotten value, not a value: "--by --out"
+        // must not turn "--out" into the shift amount.
+        if (value === '' || value.startsWith('--') || value === '-h' || value === '-V') {
+          throw new UsageError(`option ${name} needs a value`);
+        }
+        i += 1;
+      }
       values.set(name, value);
       continue;
     }
@@ -152,6 +159,14 @@ function inputPath(args: Args): string {
   return first;
 }
 
+/** Reject options that the command would silently ignore. */
+function assertOptions(args: Args, allowed: readonly string[]): void {
+  const allowedSet = new Set(allowed);
+  for (const name of args.values.keys()) {
+    if (!allowedSet.has(name)) throw new UsageError(`option ${name} is not valid for "${args.command}"`);
+  }
+}
+
 function loadDocument(path: string): ParsedSubtitle {
   let bytes: Uint8Array;
   try {
@@ -202,6 +217,7 @@ function parseMaxCps(value: string | undefined): number {
 }
 
 function cmdConvert(args: Args): CliResult {
+  assertOptions(args, ['--to', '--out']);
   const input = inputPath(args);
   const to = args.values.get('--to');
   if (to === undefined) throw new UsageError('convert needs --to srt|vtt|ass');
@@ -223,6 +239,7 @@ function writeEdited(input: string, out: string | undefined, text: string, note 
 }
 
 function cmdShift(args: Args): CliResult {
+  assertOptions(args, ['--by', '--out']);
   const input = inputPath(args);
   const by = args.values.get('--by');
   if (by === undefined) throw new UsageError('shift needs --by <seconds> (e.g. --by +1.5)');
@@ -232,6 +249,7 @@ function cmdShift(args: Args): CliResult {
 }
 
 function cmdScale(args: Args): CliResult {
+  assertOptions(args, ['--factor', '--out']);
   const input = inputPath(args);
   const factorText = args.values.get('--factor');
   if (factorText === undefined) throw new UsageError('scale needs --factor <ratio> (e.g. --factor 25/23.976)');
@@ -241,6 +259,7 @@ function cmdScale(args: Args): CliResult {
 }
 
 function cmdClean(args: Args): CliResult {
+  assertOptions(args, ['--out', '--max-cps']);
   const input = inputPath(args);
   const maxCps = parseMaxCps(args.values.get('--max-cps'));
   const { doc } = loadDocument(input);
@@ -250,6 +269,7 @@ function cmdClean(args: Args): CliResult {
 }
 
 function cmdCheck(args: Args): CliResult {
+  assertOptions(args, []);
   const input = inputPath(args);
   const { doc, cueLines } = loadDocument(input);
   const findings = checkDocument(doc, cueLines);
@@ -257,6 +277,7 @@ function cmdCheck(args: Args): CliResult {
 }
 
 function cmdStats(args: Args): CliResult {
+  assertOptions(args, ['--max-cps']);
   const input = inputPath(args);
   const maxCps = parseMaxCps(args.values.get('--max-cps'));
   const { doc, cueLines } = loadDocument(input);

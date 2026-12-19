@@ -129,3 +129,17 @@ test('cli: unknown option is a usage error', () => {
   assert.equal(result.code, 2);
   assert.match(result.stderr, /unknown option/);
 });
+
+test('cli: a value option does not take the next option as its value', () => {
+  const input = tempFile('in.srt', fixture('basic.srt'));
+  const result = runCli(['shift', input, '--by', '--out', '-']);
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /--by needs a value/);
+});
+
+test('cli: options that a command ignores are rejected', () => {
+  const input = tempFile('in.srt', fixture('basic.srt'));
+  const result = runCli(['check', input, '--out', '-']);
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /--out is not valid for "check"/);
+});
