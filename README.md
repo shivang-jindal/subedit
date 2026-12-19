@@ -39,7 +39,8 @@ Commands:
   shift <in> --by <seconds> [--out file]       Shift every cue (+1.5, -0.25); rewrites <in> without --out
   scale <in> --factor <ratio> [--out file]     Scale every cue (25/23.976 or 1.042); rewrites <in> without --out
   clean <in> [--out file] [--max-cps N]        Strip styling, collapse whitespace, merge readable multi-line cues
-  check <in>                                  Report overlapping, negative, short, long and empty cues
+  check <in> [--min-duration ms] [--max-duration ms]
+                                              Report overlapping, negative, short, long and empty cues
   stats <in> [--max-cps N]                     Cue count, duration and reading speed
 ```
 
@@ -99,7 +100,7 @@ Rewrites the input in place unless `--out` is given.
 
 ### check
 
-`subedit check <in>`
+`subedit check <in> [--min-duration <ms>] [--max-duration <ms>]`
 
 Reports, each with its source line number:
 
@@ -107,7 +108,7 @@ Reports, each with its source line number:
 - cues that end at or before they start
 - overlapping cues (compared with the previous cue in file order)
 - empty cues
-- cues shorter than 500 ms or longer than 10 s (warnings)
+- cues shorter than 500 ms or longer than 10 s (warnings; tune with `--min-duration` / `--max-duration`, in milliseconds)
 
 Exits with code 1 when anything is reported, 0 when the file is clean.
 
@@ -141,7 +142,7 @@ Prints cue count, span, total cue time, average cue duration and reading speed, 
 - SSA files are parsed as ASS and their styles are re-written under `[V4+ Styles]`; `[Fonts]`, `[Graphics]` and `Comment:` lines are dropped.
 - WebVTT header metadata is not carried over.
 - ASS Dialogue `Text` must be the last event field, as the format specifies.
-- `check` uses fixed thresholds (500 ms / 10 s) and compares cues in file order, so out-of-order files are not re-sorted.
+- `check` compares cues in file order, so out-of-order files are not re-sorted.
 - Shifting a file earlier than its first cue clamps times at zero.
 
 ## Development

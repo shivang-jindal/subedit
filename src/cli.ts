@@ -34,13 +34,16 @@ Commands:
   shift <in> --by <seconds> [--out file]       Shift every cue (+1.5, -0.25); rewrites <in> without --out
   scale <in> --factor <ratio> [--out file]     Scale every cue (25/23.976 or 1.042); rewrites <in> without --out
   clean <in> [--out file] [--max-cps N]        Strip styling, collapse whitespace, merge readable multi-line cues
-  check <in>                                  Report overlapping, negative, short, long and empty cues
+  check <in> [--min-duration ms] [--max-duration ms]
+                                              Report overlapping, negative, short, long and empty cues
   stats <in> [--max-cps N]                     Cue count, duration and reading speed
 
 Options:
   -h, --help      Show this help
   -V, --version   Show the version
   --out -         Write to stdout (editing commands)
+  --min-duration <ms>  check: shortest acceptable cue (default 500)
+  --max-duration <ms>  check: longest acceptable cue (default 10000)
 
 Examples:
   subedit convert movie.srt --to vtt --out movie.vtt
@@ -66,7 +69,7 @@ interface Args {
   flags: Set<string>;
 }
 
-const VALUE_OPTIONS = new Set(['--to', '--out', '--by', '--factor', '--max-cps']);
+const VALUE_OPTIONS = new Set(['--to', '--out', '--by', '--factor', '--max-cps', '--min-duration', '--max-duration']);
 const FLAG_OPTIONS = new Set(['--help', '-h', '--version', '-V']);
 
 function parseArgs(argv: string[]): Args {
@@ -216,6 +219,14 @@ function parseMaxCps(value: string | undefined): number {
   return Number(value);
 }
 
+function parseDurationOption(name: string, value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d+$/.test(value.trim())) {
+    throw new UsageError(`invalid duration for ${name}: "${value}" (expected whole milliseconds)`);
+  }
+  return Number(value);
+}
+
 function cmdConvert(args: Args): CliResult {
   assertOptions(args, ['--to', '--out']);
   const input = inputPath(args);
@@ -269,10 +280,15 @@ function cmdClean(args: Args): CliResult {
 }
 
 function cmdCheck(args: Args): CliResult {
-  assertOptions(args, []);
+  assertOptions(args, ['--min-duration', '--max-duration']);
   const input = inputPath(args);
+  const minCueMs = parseDurationOption('--min-duration', args.values.get('--min-duration'));
+  const maxCueMs = parseDurationOption('--max-duration', args.values.get('--max-duration'));
+  if (minCueMs !== undefined && maxCueMs !== undefined && minCueMs > maxCueMs) {
+    throw new UsageError('--min-duration cannot be greater than --max-duration');
+  }
   const { doc, cueLines } = loadDocument(input);
-  const findings = checkDocument(doc, cueLines);
+  const findings = checkDocument(doc, cueLines, { minCueMs, maxCueMs });
   return { code: findings.length > 0 ? 1 : 0, stdout: formatCheck(input, findings), stderr: '' };
 }
 

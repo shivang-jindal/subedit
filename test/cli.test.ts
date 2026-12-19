@@ -143,3 +143,18 @@ test('cli: options that a command ignores are rejected', () => {
   assert.equal(result.code, 2);
   assert.match(result.stderr, /--out is not valid for "check"/);
 });
+
+test('cli: check --min-duration tightens the short-cue warning', () => {
+  const input = tempFile('short.srt', '1\n00:00:01,000 --> 00:00:01,800\nHi\n');
+  assert.equal(runCli(['check', input]).code, 0);
+  const result = runCli(['check', input, '--min-duration', '1000']);
+  assert.equal(result.code, 1);
+  assert.match(result.stdout, /too short/);
+});
+
+test('cli: check rejects a non-numeric threshold', () => {
+  const input = tempFile('in.srt', fixture('basic.srt'));
+  const result = runCli(['check', input, '--min-duration', 'soon']);
+  assert.equal(result.code, 2);
+  assert.match(result.stderr, /invalid duration/);
+});

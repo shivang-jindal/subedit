@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { checkDocument } from '../src/check.ts';
 import { decodeText } from '../src/encoding.ts';
 import { parseSrt } from '../src/srt.ts';
+import type { SubtitleDocument } from '../src/types.ts';
 
 const fixture = (name: string): string => decodeText(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
 
@@ -44,4 +45,14 @@ test('checkDocument reports negative times', () => {
 test('checkDocument finds nothing in a clean file', () => {
   const { doc, cueLines } = parseSrt(fixture('basic.srt'));
   assert.deepEqual(checkDocument(doc, cueLines), []);
+});
+
+test('checkDocument honours custom duration thresholds', () => {
+  const doc: SubtitleDocument = { format: 'srt', cues: [{ start: 0, end: 800, lines: ['x'] }] };
+  assert.deepEqual(checkDocument(doc, [1]), []);
+  assert.match(checkDocument(doc, [1], { minCueMs: 1000 })[0]!.message, /too short/);
+
+  const long: SubtitleDocument = { format: 'srt', cues: [{ start: 0, end: 12_000, lines: ['x'] }] };
+  assert.match(checkDocument(long, [1])[0]!.message, /too long/);
+  assert.deepEqual(checkDocument(long, [1], { maxCueMs: 20_000 }), []);
 });

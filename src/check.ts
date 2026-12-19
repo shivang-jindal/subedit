@@ -13,6 +13,13 @@ import type { Cue, Finding, SubtitleDocument } from './types.ts';
 export const MIN_CUE_MS = 500;
 export const MAX_CUE_MS = 10_000;
 
+export interface CheckOptions {
+  /** Cues shorter than this many milliseconds are warnings. Defaults to MIN_CUE_MS. */
+  minCueMs?: number;
+  /** Cues longer than this many milliseconds are warnings. Defaults to MAX_CUE_MS. */
+  maxCueMs?: number;
+}
+
 /** Visible text of a cue: styling tags stripped, lines joined, ends trimmed. */
 export function plainCueText(cue: Cue): string {
   return cue.lines
@@ -21,7 +28,13 @@ export function plainCueText(cue: Cue): string {
     .trim();
 }
 
-export function checkDocument(doc: SubtitleDocument, cueLines: readonly number[]): Finding[] {
+export function checkDocument(
+  doc: SubtitleDocument,
+  cueLines: readonly number[],
+  options: CheckOptions = {},
+): Finding[] {
+  const minCueMs = options.minCueMs ?? MIN_CUE_MS;
+  const maxCueMs = options.maxCueMs ?? MAX_CUE_MS;
   const findings: Finding[] = [];
   let previous: Cue | undefined;
   let previousLine = 0;
@@ -45,18 +58,18 @@ export function checkDocument(doc: SubtitleDocument, cueLines: readonly number[]
       });
     } else {
       const duration = cue.end - cue.start;
-      if (duration < MIN_CUE_MS) {
+      if (duration < minCueMs) {
         findings.push({
           line,
           severity: 'warning',
-          message: `cue is too short (${duration} ms, minimum ${MIN_CUE_MS} ms)`,
+          message: `cue is too short (${duration} ms, minimum ${minCueMs} ms)`,
         });
       }
-      if (duration > MAX_CUE_MS) {
+      if (duration > maxCueMs) {
         findings.push({
           line,
           severity: 'warning',
-          message: `cue is too long (${(duration / 1000).toFixed(1)} s, maximum ${MAX_CUE_MS / 1000} s)`,
+          message: `cue is too long (${(duration / 1000).toFixed(1)} s, maximum ${maxCueMs / 1000} s)`,
         });
       }
     }
