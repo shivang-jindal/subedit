@@ -53,8 +53,9 @@ export function parseVtt(text: string): ParsedSubtitle {
     throw new FormatError(`line ${i + 1}: missing "WEBVTT" header`);
   }
   i += 1;
-  // Header metadata runs until the first blank line.
-  while (i < lines.length && lines[i]!.trim() !== '') i += 1;
+  // Header metadata runs until the first blank line - but never swallow a
+  // timing line: a file missing the blank separator would lose every cue.
+  while (i < lines.length && lines[i]!.trim() !== '' && !isTiming(lines[i]!)) i += 1;
 
   while (i < lines.length) {
     while (i < lines.length && lines[i]!.trim() === '') i += 1;

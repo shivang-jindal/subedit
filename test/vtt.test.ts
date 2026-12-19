@@ -33,6 +33,12 @@ test('parseVtt rejects a file without the WEBVTT header', () => {
   assert.throws(() => parseVtt('1\n00:00:01,000 --> 00:00:02,000\nHi\n'), /missing "WEBVTT" header/);
 });
 
+test('parseVtt accepts cues directly after the header without a blank line', () => {
+  const { doc } = parseVtt('WEBVTT\n00:00:01.000 --> 00:00:02.000\nHi\n');
+  assert.equal(doc.cues.length, 1);
+  assert.deepEqual(doc.cues[0]!.lines, ['Hi']);
+});
+
 test('parseVtt rejects a cue id without a timing line', () => {
   assert.throws(() => parseVtt('WEBVTT\n\nid\nnot a timing line\n'), /expected a WebVTT timing line/);
 });
