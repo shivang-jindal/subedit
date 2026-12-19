@@ -12,6 +12,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { checkDocument } from './check.ts';
+import { completionScript } from './completions.ts';
 import { decodeText } from './encoding.ts';
 import { detectFormat } from './detect.ts';
 import { cleanDocument, convertDocument, parseFactor, parseSecondsToMs, scaleDocument, shiftDocument } from './edit.ts';
@@ -37,6 +38,7 @@ Commands:
   check <in> [--min-duration ms] [--max-duration ms]
                                               Report overlapping, negative, short, long and empty cues
   stats <in> [--max-cps N]                     Cue count, duration and reading speed
+  completions <bash|zsh|fish|powershell>      Print a shell completion script
 
 Options:
   -h, --help      Show this help
@@ -141,6 +143,13 @@ export function runCli(argv: string[]): CliResult {
         return cmdCheck(args);
       case 'stats':
         return cmdStats(args);
+      case 'completions': {
+        assertOptions(args, []);
+        const [shell, extra] = args.positionals;
+        if (shell === undefined) throw new UsageError('completions needs a shell (bash, zsh, fish or powershell)');
+        if (extra !== undefined) throw new UsageError(`unexpected argument: "${extra}"`);
+        return ok(completionScript(shell));
+      }
       default:
         throw new UsageError(`unknown command: "${args.command}" (expected convert, shift, scale, clean, check or stats)`);
     }

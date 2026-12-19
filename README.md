@@ -11,11 +11,12 @@ node src/cli.ts scale movie.srt --factor 25/23.976
 ## Features
 
 - Reads and writes **SRT**, **WebVTT** and **ASS/SSA** subtitles.
-- `convert`, `shift`, `scale`, `clean`, `check` and `stats` commands.
+- `convert`, `shift`, `scale`, `clean`, `check`, `stats` and `completions` commands.
+- Shell completions for bash, zsh, fish and PowerShell.
 - SRT cue indices are renumbered on write; VTT cue ids, settings and header metadata survive; ASS Script Info, styles and event columns survive an ASS round trip.
 - Reads UTF-8 (with or without BOM) and UTF-16 with BOM; always writes UTF-8 without BOM and LF line endings.
 - No runtime dependencies, no build step: TypeScript runs directly on Node 24 via type stripping.
-- 82 tests with `node:test` and real fixture files for all three formats.
+- 89 tests with `node:test` and real fixture files for all three formats.
 
 ## Requirements
 
@@ -42,6 +43,7 @@ Commands:
   check <in> [--min-duration ms] [--max-duration ms]
                                               Report overlapping, negative, short, long and empty cues
   stats <in> [--max-cps N]                     Cue count, duration and reading speed
+  completions <bash|zsh|fish|powershell>      Print a shell completion script
 ```
 
 `--out -` writes to stdout for the editing commands.
@@ -117,6 +119,26 @@ Exits with code 1 when anything is reported, 0 when the file is clean.
 `subedit stats <in> [--max-cps N]`
 
 Prints cue count, span, total cue time, average cue duration and reading speed, and lists every cue faster than `--max-cps` (default 20 chars/sec) with its line number.
+
+### completions
+
+`subedit completions <bash|zsh|fish|powershell>`
+
+Prints a completion script for the shell: every command and its options.
+
+```sh
+# bash
+subedit completions bash > ~/.local/share/bash-completion/completions/subedit
+
+# zsh (a directory on your $fpath)
+subedit completions zsh > "${fpath[1]}/_subedit"
+
+# fish
+subedit completions fish > ~/.config/fish/completions/subedit.fish
+
+# PowerShell (appended to your profile)
+subedit completions powershell >> $PROFILE
+```
 
 ## Exit codes
 
