@@ -12,10 +12,10 @@ node src/cli.ts scale movie.srt --factor 25/23.976
 
 - Reads and writes **SRT**, **WebVTT** and **ASS/SSA** subtitles.
 - `convert`, `shift`, `scale`, `clean`, `check` and `stats` commands.
-- SRT cue indices are renumbered on write; VTT cue ids and settings survive; ASS Script Info, styles and event columns survive an ASS round trip.
+- SRT cue indices are renumbered on write; VTT cue ids, settings and header metadata survive; ASS Script Info, styles and event columns survive an ASS round trip.
 - Reads UTF-8 (with or without BOM) and UTF-16 with BOM; always writes UTF-8 without BOM and LF line endings.
 - No runtime dependencies, no build step: TypeScript runs directly on Node 24 via type stripping.
-- 74 tests with `node:test` and real fixture files for all three formats.
+- 82 tests with `node:test` and real fixture files for all three formats.
 
 ## Requirements
 
@@ -130,7 +130,7 @@ Prints cue count, span, total cue time, average cue duration and reading speed, 
 
 - The input format is detected from the file content; the extension is only a fallback.
 - SRT indices are optional on read and renumbered from 1 on write.
-- WebVTT cue identifiers and cue settings are preserved; `NOTE`, `STYLE` and `REGION` blocks are skipped.
+- WebVTT cue identifiers and cue settings are preserved; header metadata lines are kept; `NOTE`, `STYLE` and `REGION` blocks are skipped.
 - ASS/SSA `[Script Info]` and style lines are preserved when writing ASS; event columns such as `Style`, `Layer` and `Name` are kept per cue.
 - Input may be UTF-8 (with or without BOM) or UTF-16 with BOM. Output is always UTF-8 without BOM with LF line endings, regardless of the input's line endings.
 
@@ -140,7 +140,6 @@ Prints cue count, span, total cue time, average cue duration and reading speed, 
 - No SDH/hearing-impaired cue merging and no karaoke/word-level timing editing.
 - Cross-format markup is best effort: only `<i>`, `<b>` and `<u>` are translated; other styling is dropped.
 - SSA files are parsed as ASS and their styles are re-written under `[V4+ Styles]`; `[Fonts]`, `[Graphics]` and `Comment:` lines are dropped.
-- WebVTT header metadata is not carried over.
 - ASS Dialogue `Text` must be the last event field, as the format specifies.
 - `check` compares cues in file order, so out-of-order files are not re-sorted.
 - Shifting a file earlier than its first cue clamps times at zero.

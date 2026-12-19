@@ -55,7 +55,11 @@ export function parseVtt(text: string): ParsedSubtitle {
   i += 1;
   // Header metadata runs until the first blank line - but never swallow a
   // timing line: a file missing the blank separator would lose every cue.
-  while (i < lines.length && lines[i]!.trim() !== '' && !isTiming(lines[i]!)) i += 1;
+  const vttHeader: string[] = [];
+  while (i < lines.length && lines[i]!.trim() !== '' && !isTiming(lines[i]!)) {
+    vttHeader.push(lines[i]!);
+    i += 1;
+  }
 
   while (i < lines.length) {
     while (i < lines.length && lines[i]!.trim() === '') i += 1;
@@ -93,16 +97,19 @@ export function parseVtt(text: string): ParsedSubtitle {
     cueLines.push(timingLineNo);
   }
 
-  return { doc: { format: 'vtt', cues }, cueLines };
+  const doc: SubtitleDocument = { format: 'vtt', cues };
+  if (vttHeader.length > 0) doc.vttHeader = vttHeader;
+  return { doc, cueLines };
 }
 
 export function writeVtt(doc: SubtitleDocument): string {
+  const header = ['WEBVTT', ...(doc.vttHeader ?? [])].join('\n');
   const blocks = doc.cues.map((cue) => {
     const timing = `${formatVttTime(cue.start)} --> ${formatVttTime(cue.end)}`;
     const head = cue.settings ? `${timing} ${cue.settings}` : timing;
     const lines = cue.id !== undefined ? [cue.id, head, ...cue.lines] : [head, ...cue.lines];
     return lines.join('\n');
   });
-  if (blocks.length === 0) return 'WEBVTT\n';
-  return `WEBVTT\n\n${blocks.join('\n\n')}\n`;
+  if (blocks.length === 0) return `${header}\n`;
+  return `${header}\n\n${blocks.join('\n\n')}\n`;
 }

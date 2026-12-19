@@ -31,6 +31,8 @@ export interface SubtitleDocument {
   scriptInfo?: string[];
   /** ASS/SSA style lines (`Format:` and `Style:` entries). */
   styles?: string[];
+  /** WebVTT header metadata lines (for example `Kind: captions`), order preserved. */
+  vttHeader?: string[];
 }
 
 /** A parsed file with the 1-based source line of each cue (for diagnostics). */

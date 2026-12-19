@@ -51,3 +51,15 @@ test('writeVtt emits a header and preserves ids and settings', () => {
 test('writeVtt with no cues is just the header', () => {
   assert.equal(writeVtt({ format: 'vtt', cues: [] }), 'WEBVTT\n');
 });
+
+test('parseVtt keeps header metadata and writeVtt emits it again', () => {
+  const { doc } = parseVtt(fixture('basic.vtt'));
+  assert.deepEqual(doc.vttHeader, ['Kind: captions', 'Language: en']);
+  const text = writeVtt(doc);
+  assert.match(text, /^WEBVTT\nKind: captions\nLanguage: en\n\n/);
+});
+
+test('a VTT file without metadata has no header lines', () => {
+  const { doc } = parseVtt('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHi\n');
+  assert.equal(doc.vttHeader, undefined);
+});
