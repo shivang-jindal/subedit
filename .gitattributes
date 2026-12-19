@@ -1,0 +1,3 @@
+# Keep the repository LF-only: subtitle fixtures and expected outputs are
+# line-ending sensitive, and the tool always writes LF.
+* text=auto eol=lf

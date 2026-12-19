@@ -1,0 +1,32 @@
+{
+  "name": "subedit",
+  "version": "1.0.0",
+  "description": "Zero-dependency subtitle toolkit: convert, shift, scale, clean, check and stats for SRT, WebVTT and ASS/SSA.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Shivang Jindal",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "subedit": "./src/cli.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "subtitles",
+    "srt",
+    "vtt",
+    "webvtt",
+    "ass",
+    "ssa",
+    "cli",
+    "subtitle-editor"
+  ]
+}
